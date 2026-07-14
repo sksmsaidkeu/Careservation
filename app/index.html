@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Careservation - 회의실 예약 시스템</title>
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app-loading" class="app-loading">로딩 중...</div>
+
+  <header id="app-header" class="app-header hidden">
+    <div class="header-inner">
+      <a href="#" id="brand" class="brand">Careservation</a>
+      <nav class="main-nav">
+        <button type="button" data-nav="dashboard">회의실</button>
+        <button type="button" data-nav="search">예약 검색</button>
+      </nav>
+      <div class="user-box">
+        <span id="user-info" class="user-info"></span>
+        <button type="button" id="btn-logout" class="btn btn-secondary">로그아웃</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 로그인 / 회원가입 -->
+    <section id="view-auth" class="view">
+      <div class="auth-card">
+        <h1>Careservation</h1>
+        <p class="subtitle">사내 회의실 예약 시스템</p>
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="login" role="tab" aria-selected="true">로그인</button>
+          <button type="button" class="tab-btn" data-tab="signup" role="tab" aria-selected="false">회원가입</button>
+        </div>
+
+        <form id="form-login" class="auth-form">
+          <label for="login-email">이메일
+            <input type="email" id="login-email" required autocomplete="email" />
+          </label>
+          <label for="login-password">비밀번호
+            <input type="password" id="login-password" required autocomplete="current-password" />
+          </label>
+          <p class="error" id="login-error" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-block">로그인</button>
+        </form>
+
+        <form id="form-signup" class="auth-form hidden">
+          <label for="signup-name">이름
+            <input type="text" id="signup-name" required autocomplete="name" />
+          </label>
+          <label for="signup-department">부서
+            <input type="text" id="signup-department" required placeholder="예: 개발팀" />
+          </label>
+          <label for="signup-email">이메일
+            <input type="email" id="signup-email" required autocomplete="email" />
+          </label>
+          <label for="signup-password">비밀번호
+            <input type="password" id="signup-password" required minlength="6" autocomplete="new-password" />
+          </label>
+          <p class="error" id="signup-error" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-block">회원가입</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 회의실 대시보드 -->
+    <section id="view-dashboard" class="view hidden">
+      <div class="view-inner">
+        <h2>회의실 현황</h2>
+        <div id="room-cards" class="room-grid"></div>
+      </div>
+    </section>
+
+    <!-- 회의실 상세 (예약 현황판) -->
+    <section id="view-room" class="view hidden">
+      <div class="view-inner">
+        <button type="button" id="btn-back-dashboard" class="link-btn">← 회의실 목록</button>
+        <div class="room-header">
+          <h2 id="room-title"></h2>
+          <p id="room-meta" class="room-meta-line"></p>
+        </div>
+        <div class="date-nav">
+          <button type="button" id="btn-prev-day" class="btn btn-secondary" aria-label="이전 날짜">‹</button>
+          <input type="date" id="input-date" />
+          <button type="button" id="btn-next-day" class="btn btn-secondary" aria-label="다음 날짜">›</button>
+          <button type="button" id="btn-today" class="btn btn-secondary">오늘</button>
+        </div>
+        <div id="timegrid" class="timegrid" aria-label="시간대별 예약 현황"></div>
+      </div>
+    </section>
+
+    <!-- 예약 검색 -->
+    <section id="view-search" class="view hidden">
+      <div class="view-inner">
+        <h2>예약 검색</h2>
+        <form id="form-search" class="search-form">
+          <label for="search-date">날짜
+            <input type="date" id="search-date" />
+          </label>
+          <label for="search-department">부서
+            <input type="text" id="search-department" placeholder="예: 개발팀" />
+          </label>
+          <label for="search-reserver">예약자
+            <input type="text" id="search-reserver" placeholder="이름" />
+          </label>
+          <div class="search-actions">
+            <button type="submit" class="btn btn-primary">검색</button>
+            <button type="button" id="btn-search-reset" class="btn btn-secondary">초기화</button>
+          </div>
+        </form>
+        <div class="table-wrap">
+          <table id="search-table">
+            <thead>
+              <tr>
+                <th>예약번호</th>
+                <th>회의실</th>
+                <th>제목</th>
+                <th>날짜</th>
+                <th>시간</th>
+                <th>예약자</th>
+                <th>부서</th>
+                <th>상태</th>
+              </tr>
+            </thead>
+            <tbody id="search-tbody"></tbody>
+          </table>
+        </div>
+        <p id="search-empty" class="empty-msg hidden">검색 결과가 없습니다.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 예약 생성 모달 -->
+  <dialog id="dlg-reserve">
+    <form id="form-reserve" method="dialog">
+      <h3>회의실 예약</h3>
+      <p id="reserve-room-date-label" class="dialog-sub"></p>
+      <label for="input-title">회의 제목
+        <input type="text" id="input-title" required maxlength="100" placeholder="예: 주간 진행 회의" />
+      </label>
+      <div class="time-row">
+        <label for="select-start">시작 시간
+          <select id="select-start"></select>
+        </label>
+        <label for="select-end">종료 시간
+          <select id="select-end"></select>
+        </label>
+      </div>
+      <p class="hint">예약자: <span id="reserve-user-info"></span></p>
+      <p class="error" id="reserve-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" id="btn-cancel-reserve" class="btn btn-secondary">취소</button>
+        <button type="submit" id="btn-submit-reserve" class="btn btn-primary">예약하기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 예약 상세 모달 -->
+  <dialog id="dlg-detail">
+    <h3>예약 상세</h3>
+    <dl class="detail-list">
+      <dt>예약번호</dt><dd id="detail-code"></dd>
+      <dt>제목</dt><dd id="detail-title"></dd>
+      <dt>일시</dt><dd id="detail-time"></dd>
+      <dt>예약자</dt><dd id="detail-reserver"></dd>
+      <dt>부서</dt><dd id="detail-dept"></dd>
+      <dt>상태</dt><dd id="detail-status"></dd>
+    </dl>
+    <div class="dialog-actions">
+      <button type="button" id="btn-close-detail" class="btn btn-secondary">닫기</button>
+      <button type="button" id="btn-cancel-reservation" class="btn btn-danger hidden">예약 취소</button>
+    </div>
+  </dialog>
+
+  <!-- 예약 완료 모달 -->
+  <dialog id="dlg-confirm">
+    <h3>예약이 완료되었습니다</h3>
+    <p class="dialog-sub">예약번호</p>
+    <p class="confirm-code" id="confirm-code"></p>
+    <div class="dialog-actions">
+      <button type="button" id="btn-close-confirm" class="btn btn-primary">확인</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
